@@ -4,11 +4,11 @@ import { useUIStore } from '@/store/uiStore';
 import { useCartStore } from '@/store/cartStore';
 import { ViewState } from '@/lib/constants';
 import Button from '@/components/ui/Button';
-import { UserCircle2, ArrowRight, Ticket, CheckCircle2, XCircle } from 'lucide-react';
+import { UserCircle2, ArrowRight, Ticket, CheckCircle2, XCircle, LogOut } from 'lucide-react';
 
 export default function MemberDashboardView() {
   const { setActiveView } = useUIStore();
-  const { currentUser } = useCartStore();
+  const { currentUser, setCurrentUser, setSessionMode } = useCartStore();
 
   if (!currentUser) {
     return null; // or a loading spinner
@@ -16,6 +16,12 @@ export default function MemberDashboardView() {
 
   const handleStartShopping = () => {
     setActiveView(ViewState.SCANNER);
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    setSessionMode('GUEST');
+    setActiveView(ViewState.WELCOME);
   };
 
   const formattedPoints = new Intl.NumberFormat('vi-VN').format(currentUser.points);
@@ -48,7 +54,10 @@ export default function MemberDashboardView() {
         </div>
 
         {/* Action Bar */}
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-4">
+          <Button variant="secondary" size="lg" className="shadow-sm border-slate-200 text-rose-600 hover:bg-rose-50 hover:border-rose-200" onClick={handleLogout}>
+            Đăng xuất <LogOut className="w-5 h-5 ml-2" />
+          </Button>
           <Button variant="primary" size="lg" className="shadow-md bg-green-600 hover:bg-green-700 text-white" onClick={handleStartShopping}>
             Bắt đầu mua sắm <ArrowRight className="w-5 h-5 ml-2" />
           </Button>
