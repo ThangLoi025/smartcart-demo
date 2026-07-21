@@ -19,14 +19,29 @@ async function ensureDb() {
   }
 }
 
+const MOCK_USERS: User[] = [
+  {
+    id: "user_thangloi",
+    name: "Phạm Thắng Lợi",
+    email: "thangloi025@gmail.com",
+    password: "123456",
+    phone: "0901234567",
+    membershipLevel: "KIM CƯƠNG",
+    status: "ACTIVE",
+    points: 5000,
+    vouchers: []
+  }
+];
+
 export async function getUsers(): Promise<User[]> {
   await ensureDb();
   try {
     const data = await fs.readFile(USERS_FILE, 'utf-8');
-    return JSON.parse(data) as User[];
+    const users = JSON.parse(data) as User[];
+    return [...MOCK_USERS, ...users.filter(u => !MOCK_USERS.some(mu => mu.email === u.email))];
   } catch (error) {
     console.error('Failed to read users:', error);
-    return [];
+    return MOCK_USERS;
   }
 }
 
