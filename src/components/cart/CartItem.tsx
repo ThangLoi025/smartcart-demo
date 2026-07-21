@@ -18,11 +18,13 @@ export default function CartItem({ item }: Props) {
 
   return (
     <div className="flex items-start p-4 bg-white group hover:bg-slate-50 transition-colors">
-      <div className="w-12 h-12 bg-slate-100 rounded mr-4 flex-shrink-0 flex items-center justify-center overflow-hidden border border-slate-200">
-        {item.imageUrl ? (
+      <div className="w-12 h-12 bg-slate-50 rounded mr-4 flex-shrink-0 flex items-center justify-center overflow-hidden border border-slate-200">
+        {item.emoji ? (
+          <span className="text-2xl drop-shadow-sm">{item.emoji}</span>
+        ) : item.imageUrl ? (
           <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" />
         ) : (
-          <div className="text-xs text-slate-400">Ảnh</div>
+          <span className="text-xl">🛒</span>
         )}
       </div>
       

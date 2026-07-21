@@ -13,6 +13,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Header from '@/components/layout/Header';
 import CartSidebar from '@/components/cart/CartSidebar';
 import ScannerView from '@/components/views/ScannerView';
+import HardwareSimModal from '@/components/ui/HardwareSimModal';
 import { X } from 'lucide-react';
 
 export default function Home() {
@@ -92,6 +93,9 @@ export default function Home() {
 
       {/* Camera Scanner Modal */}
       <ScannerView />
+      
+      {/* Hardware Simulation Flow Modal */}
+      <HardwareSimModal />
     </main>
   );
 }

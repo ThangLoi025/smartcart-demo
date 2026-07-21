@@ -26,6 +26,8 @@ export interface Product {
   name: string;
   price: number; // in cents
   weight: number; // in lbs
+  emoji?: string;
+  imageUrl?: string;
   location_coords: { x: number; y: number }[];
 }
 

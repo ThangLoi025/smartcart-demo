@@ -5,6 +5,7 @@ import { useCartStore } from '@/store/cartStore';
 import { useUIStore } from '@/store/uiStore';
 import { useState } from 'react';
 import CartSelectionModal from './CartSelectionModal';
+import { ViewState } from '@/lib/constants';
 
 interface HeaderProps {
   onCartClick: () => void;
@@ -14,7 +15,7 @@ interface HeaderProps {
 
 export default function Header({ onCartClick, searchQuery, setSearchQuery }: HeaderProps) {
   const { session } = useCartStore();
-  const { setScannerModalOpen } = useUIStore();
+  const { setScannerModalOpen, setActiveView } = useUIStore();
   const cartItemCount = session.items.length;
   const [isSelectionModalOpen, setIsSelectionModalOpen] = useState(false);
 
@@ -29,7 +30,11 @@ export default function Header({ onCartClick, searchQuery, setSearchQuery }: Hea
               <button className="p-2 -ml-2 text-slate-500 hover:bg-slate-100 rounded-md md:hidden">
                 <Menu className="h-6 w-6" />
               </button>
-              <div className="flex items-center gap-2 cursor-pointer">
+              <div 
+                className="flex items-center gap-2 cursor-pointer transition-transform active:scale-95"
+                onClick={() => setActiveView(ViewState.WELCOME)}
+                title="Quay về Trang chủ"
+              >
                 <div className="bg-green-600 text-white p-1.5 rounded-lg">
                   <ShoppingCart className="h-5 w-5" />
                 </div>
@@ -73,7 +78,16 @@ export default function Header({ onCartClick, searchQuery, setSearchQuery }: Hea
 
               <div className="h-6 w-px bg-slate-200 hidden sm:block mx-1"></div>
 
-              <button className="flex items-center gap-2 p-2 text-slate-500 hover:bg-slate-100 rounded-full sm:rounded-lg sm:px-3">
+              <button 
+                onClick={() => {
+                  if (session.status === 'LOGGED_IN') {
+                    setActiveView(ViewState.MEMBER_DASHBOARD);
+                  } else {
+                    setActiveView(ViewState.AUTH);
+                  }
+                }}
+                className="flex items-center gap-2 p-2 text-slate-500 hover:bg-slate-100 rounded-full sm:rounded-lg sm:px-3"
+              >
                 <User className="h-5 w-5" />
                 <span className="text-sm font-medium hidden md:block">Tài khoản</span>
               </button>

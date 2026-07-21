@@ -14,7 +14,7 @@ export interface AdminAlert {
   id: string;
   cartId: string;
   message: string;
-  type: 'OFFLINE' | 'BATTERY_LOW' | 'WEIGHT_MISMATCH' | 'GENERAL_ERROR';
+  type: 'OFFLINE' | 'BATTERY_LOW' | 'WEIGHT_MISMATCH' | 'GENERAL_ERROR' | 'WEIGHT_ERROR' | 'AGE_RESTRICTED';
   timestamp: number;
 }
 
@@ -48,6 +48,7 @@ interface AdminState {
   login: () => void;
   logout: () => void;
   updateDeviceStatus: (id: string, status: CartStatus) => void;
+  addAlert: (alert: Omit<AdminAlert, 'id' | 'timestamp'>) => void;
   dismissAlert: (id: string) => void;
   createCampaign: (campaign: Omit<Campaign, 'id' | 'syncProgress' | 'status'>) => void;
   setActiveCampaign: (id: string | null) => void;
@@ -87,6 +88,10 @@ export const useAdminStore = create<AdminState>((set) => ({
   
   updateDeviceStatus: (id, status) => set((state) => ({
     devices: state.devices.map(d => d.id === id ? { ...d, status } : d)
+  })),
+
+  addAlert: (alertData) => set((state) => ({
+    alerts: [{ ...alertData, id: `ALT-${Date.now()}`, timestamp: Date.now() }, ...state.alerts]
   })),
 
   dismissAlert: (id) => set((state) => ({

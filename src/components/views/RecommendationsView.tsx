@@ -3,17 +3,18 @@
 import { useState } from 'react';
 import { Circle, Tag, List, Percent, ChevronRight, MapPin, Plus } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
+import { useUIStore } from '@/store/uiStore';
 
 const RECOMMENDATIONS = [
-  { id: 1, name: "Sữa Tươi Vinamilk 100% Không Đường, Hộp 1L", category: "Sữa & Chế phẩm từ sữa", imgUrl: "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=150&h=150&fit=crop" },
-  { id: 2, name: "Bánh Mì Sandwich Tươi Ngàn Lớp, Cỡ Lớn", category: "Bánh ngọt", imgUrl: "https://images.unsplash.com/photo-1598373182133-52452f7691ef?w=150&h=150&fit=crop" },
-  { id: 3, name: "Chuối Vàng Chiquita Bổ Dưỡng, Nải 1Kg", category: "Hoa quả tươi", imgUrl: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=150&h=150&fit=crop" },
+  { id: 1, name: "Sữa Tươi Vinamilk 100% Không Đường, Hộp 1L", category: "Sữa & Chế phẩm từ sữa", emoji: "🥛", price: 35000 },
+  { id: 2, name: "Bánh Mì Sandwich Tươi Ngàn Lớp, Cỡ Lớn", category: "Bánh ngọt", emoji: "🍞", price: 42000 },
+  { id: 3, name: "Chuối Vàng Chiquita Bổ Dưỡng, Nải 1Kg", category: "Hoa quả tươi", emoji: "🍌", price: 55000 },
 ];
 
 const DEALS = [
-  { id: 1, name: "Thịt Bò Úc Nhập Khẩu", discount: "Giảm 30%", imgUrl: "https://images.unsplash.com/photo-1603048297172-c92544798d5e?w=150&h=150&fit=crop" },
-  { id: 2, name: "Combo 2 Chai Tương Ớt Chinsu", discount: "Mua 1 Tặng 1", imgUrl: "https://images.unsplash.com/photo-1585675549065-27a3c3065eb0?w=150&h=150&fit=crop" },
-  { id: 3, name: "Gạo Thơm Lài ST25, Túi 5Kg", discount: "Giảm sốc cuối ngày", imgUrl: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=150&h=150&fit=crop" }
+  { id: 1, name: "Thịt Bò Úc Nhập Khẩu", discount: "Giảm 30%", emoji: "🥩" },
+  { id: 2, name: "Combo 2 Chai Tương Ớt Chinsu", discount: "Mua 1 Tặng 1", emoji: "🌶️" },
+  { id: 3, name: "Gạo Thơm Lài ST25, Túi 5Kg", discount: "Giảm sốc cuối ngày", emoji: "🍚" }
 ];
 
 const COUPONS = [
@@ -23,11 +24,11 @@ const COUPONS = [
 ];
 
 const MOCK_SEARCH_PRODUCTS = [
-  { id: '101', name: 'Nước mắm Nam Ngư 500ml', price: 45000, category: 'Gia vị', imgUrl: 'https://images.unsplash.com/photo-1592663527359-cf6642f46d6b?w=150&h=150&fit=crop' },
-  { id: '102', name: 'Mì Hảo Hảo Tôm Chua Cay (Thùng 30 gói)', price: 115000, category: 'Mì ăn liền', imgUrl: 'https://images.unsplash.com/photo-1598514982205-f36b96d1e8d4?w=150&h=150&fit=crop' },
-  { id: '103', name: 'Dầu ăn Tường An 1 Lít', price: 55000, category: 'Gia vị', imgUrl: 'https://images.unsplash.com/photo-1474440692490-2e83ae1394bc?w=150&h=150&fit=crop' },
-  { id: '104', name: 'Sữa chua Vinamilk có đường (Lốc 4 hộp)', price: 25000, category: 'Sữa & Chế phẩm', imgUrl: 'https://images.unsplash.com/photo-1517093771960-911a337c7689?w=150&h=150&fit=crop' },
-  { id: '105', name: 'Bia Heineken Sleek 330ml (Lon)', price: 19000, category: 'Đồ uống', imgUrl: 'https://images.unsplash.com/photo-1580828369019-ea906c278a87?w=150&h=150&fit=crop' },
+  { id: '101', name: 'Nước mắm Nam Ngư 500ml', price: 45000, category: 'Gia vị', emoji: "🐟" },
+  { id: '102', name: 'Mì Hảo Hảo Tôm Chua Cay (Thùng 30 gói)', price: 115000, category: 'Mì ăn liền', emoji: "🍜" },
+  { id: '103', name: 'Dầu ăn Tường An 1 Lít', price: 55000, category: 'Gia vị', emoji: "🍾" },
+  { id: '104', name: 'Sữa chua Vinamilk có đường (Lốc 4 hộp)', price: 25000, category: 'Sữa & Chế phẩm', emoji: "🍦" },
+  { id: '105', name: 'Bia Heineken Sleek 330ml (Lon)', price: 19000, category: 'Đồ uống có cồn', emoji: "🍺" },
 ];
 
 interface StorefrontProps {
@@ -37,6 +38,7 @@ interface StorefrontProps {
 export default function RecommendationsView({ searchQuery }: StorefrontProps) {
   const [activeTab, setActiveTab] = useState('search');
   const { addItem } = useCartStore();
+  const { openHardwareSim } = useUIStore();
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
@@ -45,15 +47,15 @@ export default function RecommendationsView({ searchQuery }: StorefrontProps) {
   const handleAddToCart = (e: React.MouseEvent, product: any) => {
     e.stopPropagation();
     try {
-      addItem({
+      openHardwareSim({
         id: product.id,
         barcode: `MOCK-${product.id}`,
         name: product.name,
         price: product.price,
         weight: product.weight || 0.5,
+        emoji: product.emoji,
         location_coords: []
       });
-      // Optional: Show a toast notification here
     } catch (error: any) {
       alert(error.message);
     }
@@ -89,8 +91,8 @@ export default function RecommendationsView({ searchQuery }: StorefrontProps) {
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
                   {filteredProducts.map(product => (
                     <div key={product.id} className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all group flex flex-col h-full">
-                      <div className="aspect-[4/3] bg-slate-100 relative overflow-hidden">
-                        <img src={product.imgUrl} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                      <div className="aspect-[4/3] bg-slate-100/50 relative overflow-hidden flex items-center justify-center">
+                        <span className="text-7xl group-hover:scale-110 transition-transform duration-300 drop-shadow-sm">{product.emoji}</span>
                       </div>
                       <div className="p-4 flex flex-col flex-1">
                         <p className="text-xs text-slate-500 mb-1.5">{product.category}</p>
@@ -129,8 +131,8 @@ export default function RecommendationsView({ searchQuery }: StorefrontProps) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {RECOMMENDATIONS.map((item) => (
                   <div key={item.id} className="flex items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow group">
-                    <div className="w-20 h-20 bg-slate-100 rounded-xl overflow-hidden flex-shrink-0 border border-slate-100">
-                       <img src={item.imgUrl} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                    <div className="w-20 h-20 bg-slate-50 rounded-xl flex items-center justify-center flex-shrink-0 border border-slate-100 group-hover:bg-slate-100 transition-colors">
+                       <span className="text-4xl group-hover:scale-110 transition-transform drop-shadow-sm">{item.emoji}</span>
                     </div>
                     <div className="flex-1">
                       <p className="text-xs text-slate-500 mb-1">{item.category}</p>
@@ -156,8 +158,8 @@ export default function RecommendationsView({ searchQuery }: StorefrontProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {DEALS.map((item) => (
               <div key={item.id} className="flex items-center gap-4 bg-red-50/30 p-4 rounded-2xl border border-red-100 hover:bg-red-50/80 transition-colors group">
-                <div className="w-20 h-20 bg-white rounded-xl overflow-hidden flex-shrink-0 border border-slate-200 relative">
-                  <img src={item.imgUrl} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <div className="w-20 h-20 bg-white rounded-xl flex items-center justify-center flex-shrink-0 border border-slate-200 relative group-hover:bg-slate-50 transition-colors">
+                  <span className="text-4xl group-hover:scale-110 transition-transform drop-shadow-sm">{item.emoji}</span>
                   <div className="absolute top-0 left-0 bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-br-lg">HOT</div>
                 </div>
                 <div className="flex-1">

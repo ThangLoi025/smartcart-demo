@@ -89,23 +89,33 @@ export default function AdminDashboard() {
               <p className="text-slate-500 text-sm italic">Không có cảnh báo nào.</p>
             ) : (
               alerts.map(alert => (
-                <div key={alert.id} className="flex items-start p-4 rounded-xl border border-red-100 bg-red-50">
+                <div key={alert.id} className={`flex items-start p-4 rounded-xl border ${
+                  alert.type === 'AGE_RESTRICTED' ? 'border-amber-200 bg-amber-50' : 'border-red-100 bg-red-50'
+                }`}>
                   <div className="flex-1">
                     <div className="flex items-center">
-                      <span className="font-semibold text-red-700 mr-2">{alert.cartId}</span>
-                      <span className="text-xs px-2 py-1 bg-red-200 text-red-800 rounded-md font-medium">
-                        {alert.type === 'OFFLINE' ? 'Mất kết nối' : 'Pin yếu'}
+                      <span className={`font-semibold mr-2 ${alert.type === 'AGE_RESTRICTED' ? 'text-amber-800' : 'text-red-700'}`}>{alert.cartId}</span>
+                      <span className={`text-xs px-2 py-1 rounded-md font-medium ${
+                        alert.type === 'WEIGHT_ERROR' ? 'bg-red-200 text-red-800' :
+                        alert.type === 'AGE_RESTRICTED' ? 'bg-amber-200 text-amber-800' :
+                        alert.type === 'BATTERY_LOW' ? 'bg-orange-200 text-orange-800' :
+                        'bg-slate-200 text-slate-800'
+                      }`}>
+                        {alert.type === 'OFFLINE' ? 'Mất kết nối' : 
+                         alert.type === 'BATTERY_LOW' ? 'Pin yếu' : 
+                         alert.type === 'WEIGHT_ERROR' ? 'Quá tải trọng' :
+                         alert.type === 'AGE_RESTRICTED' ? 'Cần xác minh tuổi' : 'Lỗi'}
                       </span>
                     </div>
-                    <p className="text-red-800/80 text-sm mt-1">{alert.message}</p>
-                    <p className="text-red-600 text-xs mt-2 flex items-center">
+                    <p className={`text-sm mt-1 ${alert.type === 'AGE_RESTRICTED' ? 'text-amber-900' : 'text-red-800/80'}`}>{alert.message}</p>
+                    <p className={`text-xs mt-2 flex items-center ${alert.type === 'AGE_RESTRICTED' ? 'text-amber-700' : 'text-red-600'}`}>
                       <Clock className="w-3 h-3 mr-1" />
                       {new Date(alert.timestamp).toLocaleTimeString()}
                     </p>
                   </div>
                   <button 
                     onClick={() => dismissAlert(alert.id)}
-                    className="text-red-500 hover:text-red-700 hover:bg-red-100 p-2 rounded-lg transition-colors text-sm font-medium"
+                    className={`${alert.type === 'AGE_RESTRICTED' ? 'text-amber-600 hover:bg-amber-200' : 'text-red-500 hover:bg-red-100'} p-2 rounded-lg transition-colors text-sm font-medium`}
                   >
                     Đã xử lý
                   </button>
