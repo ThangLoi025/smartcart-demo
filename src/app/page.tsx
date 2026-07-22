@@ -54,7 +54,7 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 flex flex-col font-sans">
+    <main className="h-screen bg-slate-100 flex flex-col font-sans">
       {/* Top Header */}
       <Header 
         onCartClick={() => setIsCartOpen(true)} 
@@ -63,7 +63,7 @@ export default function Home() {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 relative overflow-hidden flex flex-col">
+      <div className="flex-1 relative overflow-hidden flex flex-col min-h-0">
         {renderContent()}
         
         {/* Hardware processing overlay (Keep for now if needed, or remove) */}

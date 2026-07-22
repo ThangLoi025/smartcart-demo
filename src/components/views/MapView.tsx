@@ -128,7 +128,7 @@ export default function MapView() {
         )}
       </div>
 
-      <div className="flex-1 border-2 border-slate-300 rounded-3xl bg-white relative overflow-hidden shadow-inner flex flex-col items-center justify-center p-4">
+      <div className="flex-1 border-2 border-slate-300 rounded-3xl bg-white relative overflow-auto custom-scrollbar shadow-inner flex flex-col items-center justify-center p-4">
         
         {!navigationTarget ? (
           <div className="text-center z-10 p-8 bg-slate-50 rounded-3xl border border-slate-200">
@@ -139,7 +139,7 @@ export default function MapView() {
             </p>
           </div>
         ) : (
-          <div className="w-full max-w-2xl aspect-square bg-slate-50 grid border-2 border-slate-800 relative rounded-xl overflow-hidden shadow-2xl" 
+          <div className="w-full max-w-2xl max-h-[70vh] md:max-h-[80vh] aspect-square bg-slate-50 grid border-2 border-slate-800 relative rounded-xl overflow-hidden shadow-2xl" 
                style={{ gridTemplateColumns: `repeat(${GRID_SIZE}, minmax(0, 1fr))` }}>
             {/* The Grid Layer */}
             {renderGrid()}

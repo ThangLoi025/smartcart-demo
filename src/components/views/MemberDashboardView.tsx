@@ -27,7 +27,7 @@ export default function MemberDashboardView() {
   const formattedPoints = new Intl.NumberFormat('vi-VN').format(currentUser.points);
 
   return (
-    <div className="flex flex-col h-full bg-slate-50 p-8 overflow-y-auto custom-scrollbar">
+    <div className="flex flex-col flex-1 h-full w-full bg-slate-50 p-8 overflow-y-auto custom-scrollbar min-h-0">
       <div className="max-w-4xl mx-auto w-full space-y-8">
         
         {/* Profile Header */}

@@ -225,7 +225,7 @@ export default function RecommendationsView({ searchQuery }: StorefrontProps) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white relative">
+    <div className="flex flex-col flex-1 h-full w-full bg-white relative overflow-hidden min-h-0">
       {/* Tab Navigation (Horizontal Scrollable) */}
       <div className="border-b border-slate-200 bg-white px-4 md:px-8">
         <div className="flex space-x-6 overflow-x-auto hide-scrollbar">
