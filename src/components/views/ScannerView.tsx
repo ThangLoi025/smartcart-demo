@@ -79,6 +79,9 @@ export default function ScannerView() {
               <Button variant="secondary" size="sm" onClick={() => { simulateScan('00000000003'); setScannerModalOpen(false); }}>
                 + Snack Ruffles
               </Button>
+              <Button variant="secondary" size="sm" className="!bg-green-100 !text-green-700" onClick={() => { simulateScan('VCH-20K'); setScannerModalOpen(false); }}>
+                🎫 Quét Voucher
+              </Button>
               <Button variant="danger" size="sm" onClick={() => simulateScan('99999999999')}>
                 + Lỗi Quá Trọng Lượng
               </Button>

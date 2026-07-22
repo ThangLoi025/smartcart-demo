@@ -5,11 +5,24 @@ import CartItem from './CartItem';
 import CartSummary from './CartSummary';
 import { ShoppingCart, ScanLine } from 'lucide-react';
 import { useUIStore } from '@/store/uiStore';
+import { Product } from '@/types';
 
 export default function CartSidebar() {
   const { session } = useCartStore();
   const { setScannerModalOpen } = useUIStore();
   const { items, status } = session;
+
+  // Group items by id to calculate quantity
+  const groupedItems = items.reduce((acc, item) => {
+    if (!acc[item.id]) {
+      acc[item.id] = { product: item, quantity: 1 };
+    } else {
+      acc[item.id].quantity += 1;
+    }
+    return acc;
+  }, {} as Record<string, { product: Product, quantity: number }>);
+
+  const uniqueItems = Object.values(groupedItems);
 
   return (
     <div className="flex flex-col h-full bg-white border-l border-slate-200">
@@ -35,7 +48,7 @@ export default function CartSidebar() {
 
       {/* Item List */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
-        {items.length === 0 ? (
+        {uniqueItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-slate-400 gap-4">
             <ShoppingCart className="w-16 h-16 opacity-20" />
             <p className="text-slate-600">Giỏ hàng của bạn đang trống.</p>
@@ -49,8 +62,8 @@ export default function CartSidebar() {
             </button>
           </div>
         ) : (
-          items.map((item, index) => (
-            <CartItem key={`${item.id}-${index}`} item={item} />
+          uniqueItems.map(({ product, quantity }) => (
+            <CartItem key={product.id} item={product} quantity={quantity} />
           ))
         )}
       </div>

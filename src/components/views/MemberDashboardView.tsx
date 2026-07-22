@@ -109,6 +109,38 @@ export default function MemberDashboardView() {
           </div>
         </div>
 
+        {/* Shopping List Section */}
+        <div className="mt-8">
+          <h2 className="text-xl font-semibold text-slate-900 mb-4 flex items-center gap-2">
+            <CheckCircle2 className="w-6 h-6 text-slate-400" />
+            Danh sách đi chợ của bạn
+          </h2>
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div className="space-y-3">
+              {[
+                { id: 1, name: 'Sữa tươi Vinamilk 100% Không Đường', checked: true },
+                { id: 2, name: 'Bánh mì sandwich', checked: false },
+                { id: 3, name: 'Chuối vàng 1Kg', checked: false },
+                { id: 4, name: 'Gạo ST25 5Kg', checked: false }
+              ].map(item => (
+                <div key={item.id} className="flex items-center justify-between p-3 border border-slate-100 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${item.checked ? 'bg-green-500 border-green-500' : 'border-slate-300'}`}>
+                      {item.checked && <CheckCircle2 className="w-4 h-4 text-white" />}
+                    </div>
+                    <span className={`font-medium ${item.checked ? 'text-slate-400 line-through' : 'text-slate-700'}`}>{item.name}</span>
+                  </div>
+                  {!item.checked && (
+                    <Button variant="ghost" size="sm" className="text-blue-600 hover:bg-blue-50">
+                      Tìm vị trí
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   );

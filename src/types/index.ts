@@ -28,6 +28,7 @@ export interface Product {
   weight: number; // in lbs
   emoji?: string;
   imageUrl?: string;
+  category?: string;
   location_coords: { x: number; y: number }[];
 }
 
@@ -38,4 +39,6 @@ export interface CartSession {
   items: Product[];
   totalAmount: number; // in cents
   totalWeight: number; // in lbs
+  activeVoucher?: Voucher | null;
+  discountAmount?: number;
 }

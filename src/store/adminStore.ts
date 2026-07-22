@@ -14,7 +14,7 @@ export interface AdminAlert {
   id: string;
   cartId: string;
   message: string;
-  type: 'OFFLINE' | 'BATTERY_LOW' | 'WEIGHT_MISMATCH' | 'GENERAL_ERROR' | 'WEIGHT_ERROR' | 'AGE_RESTRICTED';
+  type: 'OFFLINE' | 'BATTERY_LOW' | 'WEIGHT_MISMATCH' | 'GENERAL_ERROR' | 'WEIGHT_ERROR' | 'AGE_RESTRICTED' | 'SECURITY_LOCK';
   timestamp: number;
 }
 

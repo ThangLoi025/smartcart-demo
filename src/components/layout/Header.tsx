@@ -1,11 +1,13 @@
 'use client';
 
-import { ShoppingCart, Search, Menu, User, Bell, Smartphone, ScanLine } from 'lucide-react';
+import { ShoppingCart, Search, Menu, User, Bell, Smartphone, ScanLine, Camera } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useUIStore } from '@/store/uiStore';
 import { useState } from 'react';
 import CartSelectionModal from './CartSelectionModal';
 import { ViewState } from '@/lib/constants';
+import { useCamera } from '@/hooks/useCamera';
+import CameraSimModal from '@/components/ui/CameraSimModal';
 
 interface HeaderProps {
   onCartClick: () => void;
@@ -15,7 +17,8 @@ interface HeaderProps {
 
 export default function Header({ onCartClick, searchQuery, setSearchQuery }: HeaderProps) {
   const { session } = useCartStore();
-  const { setScannerModalOpen, setActiveView } = useUIStore();
+  const { setScannerModalOpen, setActiveView, language, setLanguage } = useUIStore();
+  const cameraHook = useCamera();
   const cartItemCount = session.items.length;
   const [isSelectionModalOpen, setIsSelectionModalOpen] = useState(false);
 
@@ -51,7 +54,7 @@ export default function Header({ onCartClick, searchQuery, setSearchQuery }: Hea
                 <input
                   type="text"
                   className="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-full leading-5 bg-slate-50 text-slate-900 placeholder-slate-500 focus:outline-none focus:bg-white focus:ring-2 focus:ring-green-500/20 focus:border-green-500 sm:text-sm transition-all duration-200"
-                  placeholder="Tìm kiếm sản phẩm, thương hiệu..."
+                  placeholder={language === 'VN' ? "Tìm kiếm sản phẩm, thương hiệu..." : "Search products, brands..."}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -61,17 +64,25 @@ export default function Header({ onCartClick, searchQuery, setSearchQuery }: Hea
             {/* Actions */}
             <div className="flex items-center gap-1 sm:gap-3 flex-shrink-0">
               <button 
+                onClick={() => setLanguage(language === 'VN' ? 'EN' : 'VN')}
+                className="px-2 py-1 text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-md transition-colors"
+                title="Đổi ngôn ngữ / Change Language"
+              >
+                {language === 'VN' ? 'VN' : 'EN'}
+              </button>
+
+              <button 
                 onClick={() => setIsSelectionModalOpen(true)}
                 className="flex items-center gap-2 p-2 px-3 text-green-700 bg-green-50 border border-green-200 hover:bg-green-100 rounded-full transition-colors hidden lg:flex"
               >
                 <Smartphone className="h-5 w-5" />
-                <span className="text-sm font-semibold">Chọn xe thông minh</span>
+                <span className="text-sm font-semibold">{language === 'VN' ? "Chọn xe thông minh" : "Select Smart Cart"}</span>
               </button>
               
               <button 
                 onClick={() => setIsSelectionModalOpen(true)}
                 className="p-2 text-green-600 bg-green-50 hover:bg-green-100 rounded-full lg:hidden"
-                title="Chọn xe"
+                title={language === 'VN' ? "Chọn xe" : "Select Cart"}
               >
                 <Smartphone className="h-5 w-5" />
               </button>
@@ -89,7 +100,15 @@ export default function Header({ onCartClick, searchQuery, setSearchQuery }: Hea
                 className="flex items-center gap-2 p-2 text-slate-500 hover:bg-slate-100 rounded-full sm:rounded-lg sm:px-3"
               >
                 <User className="h-5 w-5" />
-                <span className="text-sm font-medium hidden md:block">Tài khoản</span>
+                <span className="text-sm font-medium hidden md:block">{language === 'VN' ? "Tài khoản" : "Account"}</span>
+              </button>
+
+              <button 
+                onClick={cameraHook.simulateObjectDrop}
+                className="p-2 text-slate-700 hover:bg-blue-50 hover:text-blue-600 rounded-full transition-colors"
+                title="Thả vào Camera AI"
+              >
+                <Camera className="h-6 w-6" />
               </button>
 
               <button 
@@ -120,6 +139,8 @@ export default function Header({ onCartClick, searchQuery, setSearchQuery }: Hea
         isOpen={isSelectionModalOpen} 
         onClose={() => setIsSelectionModalOpen(false)} 
       />
+      
+      <CameraSimModal cameraHook={cameraHook} />
     </>
   );
 }

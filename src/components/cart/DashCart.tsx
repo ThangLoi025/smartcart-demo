@@ -16,6 +16,18 @@ export default function DashCart() {
     currency: 'VND',
   }).format(session.totalAmount);
 
+  // Group items by id to calculate quantity
+  const groupedItems = items.reduce((acc, item) => {
+    if (!acc[item.id]) {
+      acc[item.id] = { product: item, quantity: 1 };
+    } else {
+      acc[item.id].quantity += 1;
+    }
+    return acc;
+  }, {} as Record<string, { product: any, quantity: number }>);
+
+  const uniqueItems = Object.values(groupedItems);
+
   const handleDoneShopping = () => {
     clearSession();
     setActiveView(ViewState.WELCOME);
@@ -44,15 +56,15 @@ export default function DashCart() {
 
       {/* Item List */}
       <div className="flex-1 overflow-y-auto px-4 pb-32 custom-scrollbar">
-        {items.length === 0 ? (
+        {uniqueItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-slate-400 gap-4 mt-12">
             <p className="text-slate-600 text-lg">Giỏ hàng của bạn đang trống.</p>
             <p className="text-sm text-slate-500 text-center">Hãy quét một sản phẩm để bắt đầu.</p>
           </div>
         ) : (
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden divide-y divide-slate-100">
-            {items.map((item, index) => (
-              <CartItem key={`${item.id}-${index}`} item={item} />
+            {uniqueItems.map(({ product, quantity }) => (
+              <CartItem key={product.id} item={product} quantity={quantity} />
             ))}
           </div>
         )}

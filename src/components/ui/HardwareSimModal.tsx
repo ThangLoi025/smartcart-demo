@@ -7,6 +7,7 @@ import { useAdminStore } from '@/store/adminStore';
 import { MAX_CART_WEIGHT_LBS, HARDWARE_DELAYS } from '@/lib/constants';
 import { CheckCircle2, AlertCircle, ScanLine, Scale, ShieldAlert, Key } from 'lucide-react';
 import Button from './Button';
+import { hardwareMock } from '@/services/hardwareMock';
 
 type SimState = 'SCANNING' | 'WEIGHING' | 'SUCCESS' | 'ERROR';
 type ErrorType = 'WEIGHT' | 'AGE' | null;
@@ -56,6 +57,22 @@ export default function HardwareSimModal() {
       setSimState('WEIGHING');
       await new Promise(resolve => setTimeout(resolve, HARDWARE_DELAYS.WEIGHT_SCALE || 1500));
       if (!isMounted) return;
+
+      // Anti-theft checks (US-12, US-14)
+      if (simProduct.anomaly === 'WEIGHT_MISMATCH_5') {
+        setSimState('ERROR');
+        setErrorType('WEIGHT');
+        setErrorMsg('Khối lượng không khớp (>5% sai số). Vui lòng quét lại');
+        hardwareMock.playError();
+        return;
+      }
+      if (simProduct.anomaly === 'WEIGHT_MISMATCH_EXTREME') {
+        setSimState('ERROR');
+        setErrorType('WEIGHT');
+        setErrorMsg('Sản phẩm không hợp lệ (Phát hiện tráo nhãn mác)');
+        hardwareMock.playError();
+        return;
+      }
 
       // 3. Validation
       const currentWeight = useCartStore.getState().session.totalWeight || 0;
@@ -190,9 +207,12 @@ export default function HardwareSimModal() {
             )}
             
             {simState === 'WEIGHING' && (
-              <div className="flex items-center justify-center gap-2 text-amber-600 font-medium">
-                <div className="w-4 h-4 border-2 border-amber-600 border-t-transparent rounded-full animate-spin"></div>
-                Đang cân đối...
+              <div className="flex flex-col items-center justify-center gap-1 text-amber-600 font-medium text-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-amber-600 border-t-transparent rounded-full animate-spin"></div>
+                  Vui lòng bỏ vào xe để cân...
+                </div>
+                <span className="text-xs text-slate-500 font-normal">Đợi cân ổn định (1.5s)</span>
               </div>
             )}
             

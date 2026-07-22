@@ -1,8 +1,30 @@
 [
   {
+    "id": "user_thangloi",
+    "name": "Phạm Thắng Lợi",
+    "email": "thangloi025@gmail.com",
+    "password": "123456",
+    "phone": "0901234567",
+    "membershipLevel": "KIM CƯƠNG",
+    "status": "ACTIVE",
+    "points": 5000,
+    "vouchers": []
+  },
+  {
     "id": "user_36ad5e08",
     "name": "Test 12",
     "email": "admin@s",
+    "password": "zzzzz",
+    "phone": "",
+    "membershipLevel": "ĐỒNG",
+    "status": "ACTIVE",
+    "points": 0,
+    "vouchers": []
+  },
+  {
+    "id": "user_569944c2",
+    "name": "Test 13",
+    "email": "ss@gmail.com",
     "password": "zzzzz",
     "phone": "",
     "membershipLevel": "ĐỒNG",

@@ -13,7 +13,7 @@ export function useScanner() {
   const { setProcessing } = useUIStore();
 
   const handleScan = useCallback(async (decodedText: string) => {
-    // Prevent multiple parallel scans
+    // Prevent multiple parallel scans within 1 second
     if (isScanningRef.current) return;
     
     try {
@@ -24,29 +24,47 @@ export function useScanner() {
       // 1. Scanner delay mock
       await hardwareMock.simulateScannerDelay();
 
-      // 2. Fetch product info from mock API
-      const response = await fetch(`/api/products/${decodedText}`);
-      if (!response.ok) {
-        throw new Error('Product not found or invalid barcode.');
+      // 2. Fetch product or voucher
+      if (decodedText.startsWith('VCH-')) {
+        // Handle Voucher Scan
+        hardwareMock.playBeep();
+        useCartStore.getState().applyVoucher({
+          id: decodedText,
+          code: decodedText,
+          title: 'Voucher Khuyến Mãi',
+          description: 'Mã giảm giá trực tiếp',
+          discountAmount: 20000, // Mock 20k
+          status: 'ACTIVE',
+          expiryDate: '2026-12-31'
+        });
+        alert('Đã áp dụng mã giảm giá thành công!');
+      } else {
+        // Product Scan
+        const response = await fetch(`/api/products/${decodedText}`);
+        if (!response.ok) {
+          hardwareMock.playError();
+          throw new Error('Sản phẩm chưa cập nhật');
+        }
+        
+        const product = await response.json();
+
+        // 3. Hardware scale mock wait (verifying weight)
+        await hardwareMock.simulateWeightScale(product.weight);
+
+        // 4. Add to cart state
+        addItem(product);
+        hardwareMock.playBeep();
       }
-      
-      const product = await response.json();
-
-      // 3. Hardware scale mock wait (verifying weight)
-      await hardwareMock.simulateWeightScale(product.weight);
-
-      // 4. Add to cart state
-      addItem(product);
 
     } catch (err: any) {
       console.error('Scan Error:', err);
-      setError(err.message || 'Failed to process item.');
+      setError(err.message || 'Lỗi quét mã.');
     } finally {
       setProcessing(false);
-      // Add a small cooldown before allowing next scan
+      // Cooldown 1 second (US-06)
       setTimeout(() => {
         isScanningRef.current = false;
-      }, 2000);
+      }, 1000);
     }
   }, [addItem, setProcessing]);
 

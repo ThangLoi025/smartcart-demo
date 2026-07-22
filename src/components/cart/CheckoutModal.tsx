@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import { X, QrCode, CreditCard, Banknote, CheckCircle2, Loader2, AlertTriangle } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { X, QrCode, CreditCard, Banknote, CheckCircle2, Loader2, AlertTriangle, Key } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useUIStore } from '@/store/uiStore';
+import { useAdminStore } from '@/store/adminStore';
 import { ViewState } from '@/lib/constants';
 import Button from '@/components/ui/Button';
 
@@ -20,9 +21,21 @@ export default function CheckoutModal({ isOpen, onClose, totalAmount }: Checkout
   const [agreedToCashCondition, setAgreedToCashCondition] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  
+  // US-16 Random Check state
+  const [isRandomCheck, setIsRandomCheck] = useState(false);
+  const [staffCode, setStaffCode] = useState('');
+  const { addAlert } = useAdminStore();
 
   const { clearSession } = useCartStore();
   const { setActiveView } = useUIStore();
+
+  // Listen to a custom window event from SecurityDebugPanel to force US-16
+  useEffect(() => {
+    const handleForceCheck = () => setIsRandomCheck(true);
+    window.addEventListener('force-us16', handleForceCheck);
+    return () => window.removeEventListener('force-us16', handleForceCheck);
+  }, []);
 
   if (!isOpen) return null;
 
@@ -31,9 +44,7 @@ export default function CheckoutModal({ isOpen, onClose, totalAmount }: Checkout
     currency: 'VND',
   }).format(totalAmount);
 
-  const handleCheckout = async () => {
-    if (method === 'CASH' && !agreedToCashCondition) return;
-    
+  const processPayment = async () => {
     setIsProcessing(true);
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 2000));
@@ -51,8 +62,39 @@ export default function CheckoutModal({ isOpen, onClose, totalAmount }: Checkout
         setIsSuccess(false);
         setMethod(null);
         setAgreedToCashCondition(false);
+        setIsRandomCheck(false);
+        setStaffCode('');
       }, 500);
     }, 2000);
+  };
+
+  const handleCheckout = async () => {
+    if (method === 'CASH' && !agreedToCashCondition) return;
+    
+    // US-16: 5% random check (or forced by debug panel)
+    if (!isRandomCheck && Math.random() < 0.05) {
+      setIsRandomCheck(true);
+      addAlert({
+        cartId: 'CART-001',
+        type: 'SECURITY_LOCK',
+        message: 'Kiểm tra giỏ hàng ngẫu nhiên lúc thanh toán.',
+      });
+      return;
+    }
+
+    if (isRandomCheck) return; // Wait for staff unlock
+
+    await processPayment();
+  };
+
+  const handleStaffUnlock = () => {
+    if (staffCode === '1234' || staffCode.toLowerCase() === 'admin') {
+      setIsRandomCheck(false);
+      setStaffCode('');
+      processPayment();
+    } else {
+      alert('Mã nhân viên không hợp lệ!');
+    }
   };
 
   const isCheckoutDisabled = !method || (method === 'CASH' && !agreedToCashCondition) || isProcessing;
@@ -62,7 +104,7 @@ export default function CheckoutModal({ isOpen, onClose, totalAmount }: Checkout
       {/* Backdrop */}
       <div 
         className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
-        onClick={isProcessing || isSuccess ? undefined : onClose}
+        onClick={isProcessing || isSuccess || isRandomCheck ? undefined : onClose}
       />
       
       {/* Modal Content */}
@@ -73,7 +115,7 @@ export default function CheckoutModal({ isOpen, onClose, totalAmount }: Checkout
             <h2 className="text-xl font-bold text-slate-800">Thanh Toán</h2>
             <p className="text-sm text-slate-500 mt-1">Chọn phương thức thanh toán của bạn</p>
           </div>
-          {(!isProcessing && !isSuccess) && (
+          {(!isProcessing && !isSuccess && !isRandomCheck) && (
             <button 
               onClick={onClose}
               className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-full transition-colors"
@@ -93,6 +135,31 @@ export default function CheckoutModal({ isOpen, onClose, totalAmount }: Checkout
               <h3 className="text-2xl font-bold text-slate-800 mb-2">Thanh toán thành công!</h3>
               <p className="text-slate-500">Cảm ơn bạn đã mua sắm tại SmartCart.</p>
               <p className="text-sm text-slate-400 mt-4">Hóa đơn điện tử đã được gửi đến thiết bị của bạn.</p>
+            </div>
+          ) : isRandomCheck ? (
+            <div className="flex flex-col items-center justify-center py-6 text-center animate-in fade-in zoom-in">
+              <div className="w-20 h-20 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mb-6 animate-pulse">
+                <AlertTriangle className="w-10 h-10" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-800 mb-2">Kiểm tra bảo mật ngẫu nhiên</h3>
+              <p className="text-slate-600 mb-6 font-medium">Nhân viên siêu thị đang đến kiểm tra giỏ hàng của bạn. Vui lòng đợi trong giây lát.</p>
+              
+              <div className="w-full bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <h4 className="text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide flex items-center justify-center gap-2">
+                  <Key className="w-4 h-4" /> Xác thực nhân viên
+                </h4>
+                <input 
+                  type="password"
+                  placeholder="Mã NV (vd: admin)..."
+                  className="w-full text-center px-3 py-2 border border-slate-300 rounded-lg mb-3 focus:ring-2 focus:ring-blue-500 outline-none"
+                  value={staffCode}
+                  onChange={e => setStaffCode(e.target.value)}
+                  autoFocus
+                />
+                <Button variant="primary" className="w-full py-2" onClick={handleStaffUnlock}>
+                  Mở Khóa & Tiếp Tục Thanh Toán
+                </Button>
+              </div>
             </div>
           ) : (
             <>

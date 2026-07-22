@@ -14,6 +14,7 @@ import Header from '@/components/layout/Header';
 import CartSidebar from '@/components/cart/CartSidebar';
 import ScannerView from '@/components/views/ScannerView';
 import HardwareSimModal from '@/components/ui/HardwareSimModal';
+import SecurityDebugPanel from '@/components/ui/SecurityDebugPanel';
 import { X } from 'lucide-react';
 
 export default function Home() {
@@ -38,6 +39,7 @@ export default function Home() {
     return (
       <main className="h-screen w-screen bg-slate-50 relative">
         <WelcomeView />
+        <SecurityDebugPanel />
       </main>
     );
   }
@@ -46,6 +48,7 @@ export default function Home() {
     return (
       <main className="h-screen w-screen bg-slate-50 relative">
         <AuthView />
+        <SecurityDebugPanel />
       </main>
     );
   }
@@ -96,6 +99,9 @@ export default function Home() {
       
       {/* Hardware Simulation Flow Modal */}
       <HardwareSimModal />
+      
+      {/* Security Debug / Edge Case Simulator */}
+      <SecurityDebugPanel />
     </main>
   );
 }
